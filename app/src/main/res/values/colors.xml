@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0A0E13</color>
+    <color name="card">#161E28</color>
+    <color name="card2">#1F2A36</color>
+    <color name="text">#FFFFFF</color>
+    <color name="text_dim">#A7B3C0</color>
+    <color name="text_faint">#6B7887</color>
+    <color name="accent">#FFD400</color>
+    <color name="accent_dark">#FFB300</color>
+    <color name="danger">#FF4D4D</color>
+    <color name="ok">#39D98A</color>
+    <color name="holiday">#7C8B9C</color>
+    <color name="ic_launcher_bg">#FFD400</color>
+</resources>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.N75" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="colorAccent">@color/accent</item>
+        <item name="android:colorAccent">@color/accent</item>
+    </style>
+
+    <style name="Theme.N75.Alarm" parent="Theme.N75">
+        <item name="android:windowShowWallpaper">false</item>
+        <item name="android:windowDisablePreview">true</item>
+    </style>
+
+    <style name="N75Text" parent="">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:includeFontPadding">true</item>
+    </style>
+
+    <style name="N75Button" parent="Widget.AppCompat.Button">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">68dp</item>
+        <item name="android:backgroundTint">@color/accent</item>
+        <item name="android:textColor">@color/bg</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="N75Button.Outline">
+        <item name="android:backgroundTint">@color/card2</item>
+        <item name="android:textColor">@color/text</item>
+    </style>
+
+    <style name="N75Button.Huge">
+        <item name="android:textSize">30sp</item>
+        <item name="android:minHeight">100dp</item>
+        <item name="android:backgroundTint">@color/danger</item>
+        <item name="android:textColor">#FFFFFF</item>
+    </style>
+
+    <style name="N75Switch" parent="">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:minHeight">56dp</item>
+    </style>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 시계 테두리 -->
+    <path
+        android:fillColor="#0A0E13"
+        android:fillType="evenOdd"
+        android:pathData="M54,26a28,28 0 1,0 0.01,0z M54,34a20,20 0 1,1 -0.01,0z" />
+    <!-- 시계 바늘 -->
+    <path
+        android:fillColor="#0A0E13"
+        android:pathData="M51.5,38h5v19h12.5v5h-17.5z" />
+    <!-- 벨(위쪽 두 귀) -->
+    <path
+        android:fillColor="#0A0E13"
+        android:pathData="M30,30l-6,6 4,4 6,-6z" />
+    <path
+        android:fillColor="#0A0E13"
+        android:pathData="M78,30l6,6 -4,4 -6,-6z" />
+</vector>
