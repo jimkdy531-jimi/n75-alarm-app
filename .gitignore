@@ -14,3 +14,6 @@ keystore/
 *.keystore
 *.p12
 *.pem
+/dist/
+/out/
+local.properties

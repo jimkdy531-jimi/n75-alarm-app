@@ -42,4 +42,19 @@ https://github.com/jimkdy531-jimi/n75-alarm-app/releases/latest/download/N75-Ala
 ## 서명
 
 업데이트 설치가 되도록 릴리스 키스토어로 서명합니다. 키스토어는 git 에 올리지 않고
-GitHub Secrets(`N75_KEYSTORE_BASE64`, `N75_KEYSTORE_PASSWORD`, `N75_KEY_ALIAS`, `N75_KEY_PASSWORD`)로만 전달됩니다.
+GitHub Secrets(`N75_KEYSTORE_BASE64`, `N75_KEYSTORE_PASSWORD`)로만 전달됩니다.
+(키 별칭은 `n75release` 고정, 키 비밀번호는 키스토어 비밀번호와 같습니다.)
+
+## 빌드 (GitHub Actions)
+
+워크플로 파일은 `ci/github-workflow-build-apk.yml` 이 원본입니다. 저장소의
+`.github/workflows/build-apk.yml` 로 같은 내용을 두면 push/dispatch 마다 빌드되어
+Release `v1.0.0` 에 APK 를 덮어씁니다. 빌드 로직은 `ci/build.sh`(서명·SDK·gradle),
+배포는 `ci/publish.sh`(Release 업로드)에 있습니다.
+
+로컬 빌드:
+
+```bash
+KEYSTORE_PATH=/path/to/n75-release.p12 KEYSTORE_PASSWORD=... KEY_ALIAS=n75release \
+  gradle :app:assembleRelease
+```

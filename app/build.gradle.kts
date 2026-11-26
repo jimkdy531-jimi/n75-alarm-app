@@ -21,8 +21,9 @@ android {
             if (!ksPath.isNullOrBlank() && File(ksPath).exists()) {
                 storeFile = File(ksPath)
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("KEY_ALIAS") ?: "n75release"
-                keyPassword = System.getenv("KEY_PASSWORD") ?: System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "n75release"
+                keyPassword = System.getenv("KEY_PASSWORD")?.takeIf { it.isNotBlank() }
+                    ?: System.getenv("KEYSTORE_PASSWORD")
                 storeType = "PKCS12"
             }
         }
@@ -35,8 +36,7 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             val ksPath = System.getenv("KEYSTORE_PATH")
             signingConfig = if (!ksPath.isNullOrBlank() && File(ksPath).exists())
-                signingConfigs.getByName("release") else signingConfigs.getByName("debug")
-        }
+                signingConfigs.getByName("release") else signingConfigs.getByName("debug")        }
     }
 
     compileOptions {

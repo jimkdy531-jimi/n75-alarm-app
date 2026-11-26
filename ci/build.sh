@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# GitHub Actions 용 릴리스 빌드 스크립트.
+# 시크릿: N75_KEYSTORE_BASE64, N75_KEYSTORE_PASSWORD  (비밀번호는 키스토어/키 공용)
+set -euo pipefail
+
+echo "::group::keystore"
+if [ -z "${N75_KEYSTORE_BASE64:-}" ]; then
+  echo "::error::secret N75_KEYSTORE_BASE64 is missing"
+  exit 1
+fi
+if [ -z "${N75_KEYSTORE_PASSWORD:-}" ]; then
+  echo "::error::secret N75_KEYSTORE_PASSWORD is missing"
+  exit 1
+fi
+KS="${RUNNER_TEMP:-/tmp}/n75-release.p12"
+printf '%s' "$N75_KEYSTORE_BASE64" | base64 -d > "$KS"
+chmod 600 "$KS"
+export KEYSTORE_PATH="$KS"
+export KEYSTORE_PASSWORD="$N75_KEYSTORE_PASSWORD"
+export KEY_ALIAS="n75release"
+export KEY_PASSWORD="$N75_KEYSTORE_PASSWORD"
+keytool -list -keystore "$KS" -storetype PKCS12 -storepass "$KEYSTORE_PASSWORD" | head -5
+echo "::endgroup::"
+
+echo "::group::android sdk"
+export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+yes | sdkmanager --licenses > /dev/null 2>&1 || true
+sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
+echo "::endgroup::"
+
+echo "::group::gradle assembleRelease"
+cd "${GITHUB_WORKSPACE:-$(pwd)}"
+echo "sdk.dir=$ANDROID_HOME" > local.properties
+gradle :app:assembleRelease --no-daemon --console=plain
+echo "::endgroup::"
+
+mkdir -p out
+cp app/build/outputs/apk/release/app-release.apk out/N75-Alarm-v1.0.0.apk
+ls -l out
+sha256sum out/N75-Alarm-v1.0.0.apk
