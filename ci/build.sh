@@ -23,8 +23,19 @@ keytool -list -keystore "$KS" -storetype PKCS12 -storepass "$KEYSTORE_PASSWORD" 
 echo "::endgroup::"
 
 echo "::group::android sdk"
+# 러너에 미리 설치된 Android SDK 를 쓴다 (android-actions/setup-android 의 'tools' 패키지 오류 회피).
 export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
+if ! command -v sdkmanager > /dev/null 2>&1; then
+  for d in "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME"/cmdline-tools/*/bin "$ANDROID_HOME/tools/bin"; do
+    if [ -x "$d/sdkmanager" ]; then
+      PATH="$d:$PATH"
+      break
+    fi
+  done
+  export PATH
+fi
+sdkmanager --version
 yes | sdkmanager --licenses > /dev/null 2>&1 || true
 sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
 echo "::endgroup::"
