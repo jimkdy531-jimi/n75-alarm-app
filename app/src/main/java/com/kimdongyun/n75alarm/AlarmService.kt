@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.Color
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.os.Build
@@ -143,7 +144,20 @@ class AlarmService : Service() {
         if (autoMs > 0) handler.postDelayed(autoStop, autoMs)
     }
 
+    /** 알람 음량이 0(무음)이면 들리지 않으므로 알람 스트림만 살짝 올린다. */
+    private fun ensureAlarmAudible() {
+        runCatching {
+            val am = getSystemService(AudioManager::class.java) ?: return@runCatching
+            if (am.getStreamVolume(AudioManager.STREAM_ALARM) == 0) {
+                val target = (am.getStreamMaxVolume(AudioManager.STREAM_ALARM) * 0.8f).toInt()
+                am.setStreamVolume(AudioManager.STREAM_ALARM, target, 0)
+                Log.i(TAG, "alarm stream was silent -> raised to $target")
+            }
+        }
+    }
+
     private fun startSound() {
+        ensureAlarmAudible()
         val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
