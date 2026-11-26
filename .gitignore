@@ -17,3 +17,4 @@ keystore/
 /dist/
 /out/
 local.properties
+.android/
