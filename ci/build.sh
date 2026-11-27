@@ -43,6 +43,21 @@ yes | sdkmanager --licenses > /dev/null 2>&1 || true
 sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
 echo "::endgroup::"
 
+echo "::group::robolectric runtime (UI smoke tests)"
+if [ -z "${ROBOLECTRIC_JAR_DIR:-}" ]; then
+  RB_DIR="${RUNNER_TEMP:-/tmp}/robolectric-jars"
+  mkdir -p "$RB_DIR"
+  RB_JAR="android-all-instrumented-14-robolectric-10818077-i4.jar"
+  RB_URL="https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/14-robolectric-10818077-i4/${RB_JAR}"
+  if curl -fsSL -o "$RB_DIR/$RB_JAR" "$RB_URL"; then
+    export ROBOLECTRIC_JAR_DIR="$RB_DIR"
+    echo "robolectric jar ready: $RB_DIR/$RB_JAR"
+  else
+    echo "::warning::Robolectric jar download failed - UI smoke tests will be skipped"
+  fi
+fi
+echo "::endgroup::"
+
 echo "::group::unit tests"
 cd "${GITHUB_WORKSPACE:-$(pwd)}"
 echo "sdk.dir=$ANDROID_HOME" > local.properties
