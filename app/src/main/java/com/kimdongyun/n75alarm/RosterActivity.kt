@@ -68,7 +68,7 @@ class RosterActivity : AppCompatActivity() {
         box.addView(top)
 
         box.addView(
-            Ui.text(this, "날짜를 누르면 그날의 근무·휴무를 바꿀 수 있습니다.", 16f, R.color.text_dim),
+            Ui.text(this, "날짜를 누르면 그날의 근무·휴무를 바꿀 수 있습니다.\n길게 누르면 그날 차번을 바꿉니다.", 16f, R.color.text_dim),
             Ui.mp(Ui.dp(this, 6f))
         )
 
@@ -179,6 +179,10 @@ class RosterActivity : AppCompatActivity() {
         )
         v.isClickable = true
         v.setOnClickListener { showAssignDialog(date) }
+        v.setOnLongClickListener {
+            busDialog(date)
+            true
+        }
 
         val pair = d.assignment(date)
         val dayColor = when {
@@ -229,8 +233,36 @@ class RosterActivity : AppCompatActivity() {
             .show()
     }
 
-    // ─────────────────────────── 순번 자동 배정 ───────────────────────────
+    /** 그날만 차번 바꾸기 (달력에서 길게 누르기) */
+    private fun busDialog(date: LocalDate) {
+        val d = data ?: return
+        val entry = d.roster[date.toString()]
+        if (entry == null) {
+            Ui.toast(this, "먼저 근무를 지정해 주세요")
+            return
+        }
+        val route = d.route(entry.routeId)
+        val slot = route?.slot(entry.slotId)
+        val box = Ui.column(this)
+        box.setPadding(Ui.dp(this, 18f), Ui.dp(this, 10f), Ui.dp(this, 18f), Ui.dp(this, 10f))
+        box.addView(Ui.text(this, "${route?.number ?: ""} · ${slot?.name ?: ""}", 19f, R.color.accent, bold = true))
+        box.addView(Ui.text(this, "이 날만 다른 차번이면 여기에 적으세요.", 16f, R.color.text_dim), Ui.mp(Ui.dp(this, 4f)))
+        val ed = Ui.edit(this, "예: 7960", value = entry.bus.ifBlank { slot?.bus ?: "" })
+        box.addView(ed, Ui.mp(Ui.dp(this, 8f)))
+        AlertDialog.Builder(this)
+            .setTitle(TimeFmt.dateLong(date.toString()) + " 차번")
+            .setView(box)
+            .setPositiveButton("저장") { _, _ ->
+                d.roster[date.toString()] = entry.copy(bus = ed.text.toString().trim())
+                Store.save(this, d)
+                runCatching { AlarmScheduler.rescheduleAll(this) }
+                renderCalendar()
+            }
+            .setNegativeButton("취소", null)
+            .show()
+    }
 
+    // ─────────────────────────── 순번 자동 배정 ───────────────────────────
     private fun rotationDialog() {
         val d = data ?: return
         val route = d.activeRoute()

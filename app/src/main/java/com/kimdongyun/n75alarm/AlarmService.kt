@@ -45,8 +45,7 @@ class AlarmService : Service() {
         fun ensureChannel(ctx: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
-                if (nm.getNotificationChannel(CHANNEL_ID) != null) return
-                val ch = NotificationChannel(CHANNEL_ID, "N75 알람", NotificationManager.IMPORTANCE_HIGH).apply {
+                val ch = NotificationChannel(CHANNEL_ID, "버스 알람", NotificationManager.IMPORTANCE_HIGH).apply {
                     description = "출근 모닝콜과 회차출발 알람"
                     setSound(null, null)          // 소리는 서비스가 직접 USAGE_ALARM 으로 재생
                     enableVibration(false)         // 진동도 서비스가 직접
