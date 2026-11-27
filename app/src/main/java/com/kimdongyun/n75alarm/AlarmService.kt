@@ -206,26 +206,8 @@ class AlarmService : Service() {
     }
 
     private fun buildNotification(kind: String, extras: Bundle, fullScreen: Boolean): Notification {
-        val title = when (kind) {
-            AlarmScheduler.KIND_TURN -> "🚌 회차출발 90초 전"
-            AlarmScheduler.KIND_TEST -> "🔔 테스트 알람"
-            else -> "⏰ 출근 모닝콜"
-        }
-        val shift = extras.getInt(AlarmScheduler.EXTRA_SHIFT, 0)
-        val bus = extras.getString(AlarmScheduler.EXTRA_BUS, "").orEmpty()
-        val departMs = extras.getLong(AlarmScheduler.EXTRA_DEPART_MS, 0L)
-        val turnMs = extras.getLong(AlarmScheduler.EXTRA_TURN_MS, 0L)
-        val body = buildString {
-            if (shift > 0) append("${shift}번 · 차번 $bus")
-            if (departMs > 0) {
-                if (isNotEmpty()) append(" · ")
-                append("출발 ${TimeFmt.hhmm(departMs)}")
-            }
-            if (turnMs > 0) {
-                if (isNotEmpty()) append(" · ")
-                append("회차 ${TimeFmt.hhmm(turnMs)}")
-            }
-        }.ifBlank { "일정을 확인하세요" }
+        val title = AlarmText.title(kind)
+        val body = AlarmText.body(extras)
 
         val contentPi = PendingIntent.getActivity(
             this, 101,

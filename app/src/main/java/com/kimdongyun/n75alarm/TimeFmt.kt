@@ -28,6 +28,25 @@ object TimeFmt {
         return "${z.monthValue}월 ${z.dayOfMonth}일 (${weekdayOf(z)})"
     }
 
+    /** "2026-11-26" → 11월 26일 (목) */
+    fun dateLong(dateIso: String): String {
+        val d = runCatching { java.time.LocalDate.parse(dateIso) }.getOrNull() ?: return dateIso
+        return "${d.monthValue}월 ${d.dayOfMonth}일 (${WEEKDAYS[d.dayOfWeek.value - 1]})"
+    }
+
+    /** "2026-11-26" → 11/26(목) */
+    fun dateShort(dateIso: String): String {
+        val d = runCatching { java.time.LocalDate.parse(dateIso) }.getOrNull() ?: return dateIso
+        return "%d/%02d(%s)".format(d.monthValue, d.dayOfMonth, WEEKDAYS[d.dayOfWeek.value - 1])
+    }
+
+    fun weekdayOf(dateIso: String): String {
+        val d = runCatching { java.time.LocalDate.parse(dateIso) }.getOrNull() ?: return ""
+        return WEEKDAYS[d.dayOfWeek.value - 1]
+    }
+
+    fun weekdayShort(date: java.time.LocalDate): String = WEEKDAYS[date.dayOfWeek.value - 1]
+
     /** 11/26(목) */
     fun dateShort(ms: Long): String {
         val z = of(ms)

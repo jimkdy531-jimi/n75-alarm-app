@@ -101,23 +101,17 @@ class AlarmActivity : AppCompatActivity() {
     }
 
     private fun render() {
-        val shift = extras.getInt(AlarmScheduler.EXTRA_SHIFT, 0)
-        val bus = extras.getString(AlarmScheduler.EXTRA_BUS, "").orEmpty()
-        val departMs = extras.getLong(AlarmScheduler.EXTRA_DEPART_MS, 0L)
-        val turnMs = extras.getLong(AlarmScheduler.EXTRA_TURN_MS, 0L)
-
-        tvKind.text = when (kind) {
-            AlarmScheduler.KIND_TURN -> "🚌 회차출발 90초 전"
-            AlarmScheduler.KIND_TEST -> "🔔 테스트 알람"
-            else -> "⏰ 출근 모닝콜"
-        }
+        tvKind.text = AlarmText.title(kind)
         tvClock.text = TimeFmt.hhmmss(System.currentTimeMillis())
-        tvShift.text = if (shift > 0) "${shift}번 · 차번 $bus" else "N75"
+        tvShift.text = AlarmText.routeLine(extras).ifBlank { "버스 알람" }
 
-        tvDepart.visibility = if (departMs > 0) View.VISIBLE else View.GONE
-        if (departMs > 0) tvDepart.text = "출발 ${TimeFmt.hhmm(departMs)}"
-        tvTurn.visibility = if (turnMs > 0) View.VISIBLE else View.GONE
-        if (turnMs > 0) tvTurn.text = "회차출발 ${TimeFmt.hhmm(turnMs)}"
+        val departText = AlarmText.departLine(extras)
+        tvDepart.visibility = if (departText.isNotBlank()) View.VISIBLE else View.GONE
+        tvDepart.text = departText
+
+        val turnText = AlarmText.turnLine(extras)
+        tvTurn.visibility = if (turnText.isNotBlank()) View.VISIBLE else View.GONE
+        tvTurn.text = turnText
 
         btnSnooze.visibility =
             if (kind == AlarmScheduler.KIND_MORNING || kind == AlarmScheduler.KIND_SNOOZE) View.VISIBLE else View.GONE

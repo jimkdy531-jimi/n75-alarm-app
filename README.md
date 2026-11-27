@@ -1,60 +1,53 @@
-# N75 알람
+# 버스 알람 (Bus Alarm) — v2.0.0
 
-김동윤 님의 심야버스 **N75** 전용 안드로이드 알람 앱.
-출근 모닝콜(출발 2시간 전)과 회차출발 알람(90초 전)을 화면이 꺼져 있어도 정확히 울려 줍니다.
+버스 기사님을 위한 안드로이드 알람 앱. **N75뿐 아니라 모든 노선**에 쓸 수 있습니다.
+출근 모닝콜(출발 N분 전)과 회차·교대 알람(회차 N초 전)을 `AlarmManager.setAlarmClock` 으로 걸어
+화면이 꺼져 있어도 정시에 울립니다.
 
-- 패키지: `com.kimdongyun.n75alarm`
-- 최소 사양: Android 8.0(API 26) 이상, Galaxy A16(Android 14) 확인 대상
-- 빌드: GitHub Actions (`.github/workflows/build-apk.yml`) → Release `v1.0.0`
+- 패키지: `com.kimdongyun.n75alarm` (v1.0.0 과 같아 **덮어쓰기 업데이트** 가능)
+- 버전: versionCode 2 / versionName 2.0.0
+- Android 8.0(API 26) ~ 14(API 34)
+- 서명: `handoffs/…/keystore/n75-release.p12` (CN=N75 Alarm) — GitHub 시크릿 `N75_KEYSTORE_BASE64`, `N75_KEYSTORE_PASSWORD`
 
-## 받는 곳
+## 구조
 
-```
-https://github.com/jimkdy531-jimi/n75-alarm-app/releases/latest/download/N75-Alarm-v1.0.0.apk
-```
+| 파일 | 내용 |
+|---|---|
+| `Model.kt` | Route / ShiftSlot / RosterDay / AppData, JSON 직렬화(`AppJson`), v1 schedule.json 변환, `Store` |
+| `AlarmScheduler.kt` | 알람 후보 계산·예약·취소, 전역 스위치, 테스트/스누즈 |
+| `MainActivity.kt` | 메인(노선 배지, 오늘/다음 근무 카드, 스위치, 테스트, 14일 근무표) |
+| `RosterActivity.kt` | 달력 근무표 편집, 순번 자동 배정, JSON 내보내기/가져오기, N75 새로고침 |
+| `RouteListActivity.kt` | 노선 목록·추가·삭제·사용 선택 |
+| `RouteEditActivity.kt` | 노선 정보, 알림 시점, 번수(출발·회차 여러 개) 편집 |
+| `AlarmActivity.kt` / `AlarmService.kt` | 잠금화면 전체화면 알람, 알람음·진동 |
+| `app/src/test/…/ModelTest.kt` | v1 승무표와 1초 단위 대조, JSON 왕복, 다중 회차 시각 테스트 |
 
-## 승무표 갱신
-
-`schedule.json` 을 고쳐 `main` 에 올리면 앱의 [🔄 승무표 새로고침]으로 반영됩니다.
-앱에 내장된 사본(`app/src/main/assets/schedule.json`)도 같이 바꾸려면 같은 내용을 두 곳에 둡니다.
-
-`schedule.json` 형식:
+## 데이터 (v2 JSON)
 
 ```json
 {
-  "days": [
-    {
-      "date": "2026-11-26", "weekday": "목", "duty": true,
-      "shift": 1, "bus": "7960",
-      "departAt": "2026-11-26T23:00:00+09:00",
-      "turnAt": "2026-11-27T01:35:00+09:00",
-      "morningCallAt": "2026-11-26T21:00:00+09:00",
-      "turnAlarmAt": "2026-11-27T01:33:30+09:00"
-    },
-    { "date": "2026-11-27", "weekday": "금", "duty": false, "note": "휴무" }
-  ]
+  "schemaVersion": 2,
+  "activeRouteId": "route-n75",
+  "routes": [{
+    "id": "route-n75", "number": "N75", "name": "N75 심야버스 승무표", "memo": "",
+    "morningLeadMin": 120, "turnLeadSec": 90, "autoStopSec": 15,
+    "slots": [{"id": "s-1번", "name": "1번", "bus": "7960", "depart": "23:00",
+               "departDayOffset": 0, "turns": ["01:35"]}]
+  }],
+  "roster": {"2026-11-26": {"route": "route-n75", "slot": "s-1번", "bus": "7960"}}
 }
 ```
 
-- `morningCallAt` = `departAt` − 2시간
-- `turnAlarmAt` = `turnAt` − 90초
+- 회차 시각은 출발 이후로 해석합니다(출발보다 이른 시계 시각이면 다음 날). `HH:mm:ss` 도 지원.
+- 근무표에 없는 날짜는 휴무.
+- v1 `schedule.json`(schemaVersion 1)은 가져오기·새로고침 시 현재 설정에 병합됩니다(다른 노선 보존).
 
-## 서명
-
-업데이트 설치가 되도록 릴리스 키스토어로 서명합니다. 키스토어는 git 에 올리지 않고
-GitHub Secrets(`N75_KEYSTORE_BASE64`, `N75_KEYSTORE_PASSWORD`)로만 전달됩니다.
-(키 별칭은 `n75release` 고정, 키 비밀번호는 키스토어 비밀번호와 같습니다.)
-
-## 빌드 (GitHub Actions)
-
-워크플로 파일은 `ci/github-workflow-build-apk.yml` 이 원본입니다. 저장소의
-`.github/workflows/build-apk.yml` 로 같은 내용을 두면 push/dispatch 마다 빌드되어
-Release `v1.0.0` 에 APK 를 덮어씁니다. 빌드 로직은 `ci/build.sh`(서명·SDK·gradle),
-배포는 `ci/publish.sh`(Release 업로드)에 있습니다.
-
-로컬 빌드:
+## 빌드
 
 ```bash
-KEYSTORE_PATH=/path/to/n75-release.p12 KEYSTORE_PASSWORD=... KEY_ALIAS=n75release \
-  gradle :app:assembleRelease
+export JAVA_HOME=…/jdk ANDROID_HOME=…/sdk
+export KEYSTORE_PATH=…/n75-release.p12 KEYSTORE_PASSWORD=… KEY_ALIAS=n75release KEY_PASSWORD=…
+gradle :app:testReleaseUnitTest :app:assembleRelease
 ```
+
+CI: `.github/workflows/build-apk.yml` → `ci/build.sh`(테스트 + assembleRelease) → `ci/publish.sh`(Release `v2.0.0` 에 `Bus-Alarm-v2.0.0.apk` 업로드).

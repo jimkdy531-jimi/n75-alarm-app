@@ -23,7 +23,6 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="false"
         android:theme="@style/Theme.N75">
-
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -34,6 +33,23 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".RosterActivity"
+            android:exported="false"
+            android:label="근무표"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".RouteListActivity"
+            android:exported="false"
+            android:label="노선" />
+
+        <activity
+            android:name=".RouteEditActivity"
+            android:exported="false"
+            android:label="노선 설정"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".AlarmActivity"

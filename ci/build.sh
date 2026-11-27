@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# GitHub Actions 용 릴리스 빌드 스크립트.
-# 시크릿: N75_KEYSTORE_BASE64, N75_KEYSTORE_PASSWORD  (비밀번호는 키스토어/키 공용)
+# GitHub Actions 용 릴리스 빌드 스크립트 (v2 범용 버스 알람).
+# 시크릿: N75_KEYSTORE_BASE64, N75_KEYSTORE_PASSWORD  (v1.0.0 과 같은 서명 키 → 덮어쓰기 업데이트 가능)
 set -euo pipefail
+
+APP_VERSION="2.0.0"
+APK_NAME="Bus-Alarm-v${APP_VERSION}.apk"
 
 echo "::group::keystore"
 if [ -z "${N75_KEYSTORE_BASE64:-}" ]; then
@@ -40,13 +43,17 @@ yes | sdkmanager --licenses > /dev/null 2>&1 || true
 sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
 echo "::endgroup::"
 
-echo "::group::gradle assembleRelease"
+echo "::group::unit tests"
 cd "${GITHUB_WORKSPACE:-$(pwd)}"
 echo "sdk.dir=$ANDROID_HOME" > local.properties
+gradle :app:testReleaseUnitTest --no-daemon --console=plain
+echo "::endgroup::"
+
+echo "::group::gradle assembleRelease"
 gradle :app:assembleRelease --no-daemon --console=plain
 echo "::endgroup::"
 
 mkdir -p out
-cp app/build/outputs/apk/release/app-release.apk out/N75-Alarm-v1.0.0.apk
+cp app/build/outputs/apk/release/app-release.apk "out/${APK_NAME}"
 ls -l out
-sha256sum out/N75-Alarm-v1.0.0.apk
+sha256sum "out/${APK_NAME}"
