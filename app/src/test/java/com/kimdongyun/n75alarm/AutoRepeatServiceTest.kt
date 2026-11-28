@@ -144,6 +144,31 @@ class AutoRepeatServiceTest {
     }
 
     @Test
+    fun scheduleRebuildKeepsPendingRepeat() {
+        // 5분 타임아웃으로 걸린 자동 재알림은 근무표를 다시 걸어도(취소+재예약) 살아 있어야 한다
+        val depart = System.currentTimeMillis() + 120 * minute
+        ring(AlarmScheduler.KIND_MORNING, depart)
+        idleRingWindow()
+        assertEquals(1, shadowAlarms().size)
+
+        AlarmScheduler.cancelAll(ctx)
+        assertEquals("근무표 재예약은 예약된 자동 재알림을 건드리지 않습니다", 1, shadowAlarms().size)
+    }
+
+    @Test
+    fun turningMorningOffCancelsPendingRepeat() {
+        val depart = System.currentTimeMillis() + 120 * minute
+        ring(AlarmScheduler.KIND_MORNING, depart)
+        idleRingWindow()
+        assertEquals(1, shadowAlarms().size)
+
+        AlarmScheduler.setMorningOn(ctx, false)
+        assertTrue("모닝콜을 끄면 자동 재알림도 멈춥니다", shadowAlarms().isEmpty())
+        assertEquals(0, AlarmScheduler.autoRepeatCount(ctx))
+        AlarmScheduler.setMorningOn(ctx, true)
+    }
+
+    @Test
     fun turnAlarmNeverRepeats() {
         ring(AlarmScheduler.KIND_TURN, System.currentTimeMillis() + 120 * minute, autoStopMs = 15_000L)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(20))

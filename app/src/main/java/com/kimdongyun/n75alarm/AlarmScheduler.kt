@@ -101,7 +101,14 @@ object AlarmScheduler {
 
     fun clearAutoRepeat(ctx: Context) = setAutoRepeatCount(ctx, 0)
 
-    fun setMorningOn(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("morning_on", on).apply()
+    fun setMorningOn(ctx: Context, on: Boolean) {
+        prefs(ctx).edit().putBoolean("morning_on", on).apply()
+        // 모닝콜을 끄면 진행 중인 자동 재알림도 함께 멈춘다.
+        if (!on) {
+            runCatching { cancelSnooze(ctx) }
+            clearAutoRepeat(ctx)
+        }
+    }
     fun setTurnOn(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("turn_on", on).apply()
     fun setAutoStopOn(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("auto_stop", on).apply()
 
@@ -165,6 +172,9 @@ object AlarmScheduler {
     fun cancelAll(ctx: Context) {
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
         for (idx in 0 until SLOT_COUNT) {
+            // 스누즈·자동 재알림(IDX_SNOOZE)은 근무표에서 계산하는 알람이 아니므로
+            // 근무표를 다시 걸어도(=rescheduleAll) 건드리지 않는다.
+            if (idx == IDX_SNOOZE) continue
             val pi = PendingIntent.getBroadcast(
                 ctx, idx, baseIntent(ctx, idx),
                 PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
