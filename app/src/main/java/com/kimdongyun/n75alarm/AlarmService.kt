@@ -40,7 +40,9 @@ class AlarmService : Service() {
         const val ACTION_SNOOZE = "com.kimdongyun.n75alarm.action.SNOOZE"
         const val CHANNEL_ID = "n75_alarm_v1"
         const val NOTIF_ID = 7501
-        private const val MAX_RING_MS = 5 * 60_000L
+
+        /** 모닝콜이 한 번에 울리는 시간. 이 시간이 지나면 자동으로 멈추고(자동 재알림), 회차·테스트 알람은 그냥 끝난다. */
+        const val MAX_RING_MS = 5 * 60_000L
 
         fun ensureChannel(ctx: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -81,20 +83,22 @@ class AlarmService : Service() {
     private var ringing = false
     private var currentExtras: Bundle = Bundle()
 
-    private val autoStop = Runnable { stopEverything() }
+    private val autoStop = Runnable { onRingTimeout() }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
+                // 사용자가 직접 '끄기' → 예약된 스누즈·자동 재알림까지 모두 취소
+                cancelPendingRepeats()
                 stopEverything()
                 return START_NOT_STICKY
             }
             ACTION_SNOOZE -> {
                 val extras = Bundle()
                 intent.extras?.let { extras.putAll(it) }
-                val minutes = AlarmScheduler.prefs(this).getInt("snooze_minutes", 5)
+                val minutes = AlarmScheduler.snoozeMinutes(this)
                 runCatching { AlarmScheduler.scheduleSnooze(this, minutes, extras) }
                     .onFailure { Log.e(TAG, "snooze failed", it) }
                 stopEverything()
@@ -108,6 +112,41 @@ class AlarmService : Service() {
                 return START_NOT_STICKY
             }
         }
+    }
+
+    /** 알람 종류와 무관하게 남아 있는 스누즈·자동 재알림 예약을 지운다. */
+    private fun cancelPendingRepeats() {
+        runCatching { AlarmScheduler.cancelSnooze(this) }
+            .onFailure { Log.w(TAG, "cancel snooze failed", it) }
+        AlarmScheduler.clearAutoRepeat(this)
+    }
+
+    /**
+     * 5분 자동 종료. 사용자가 직접 끄지 않았으므로 모닝콜(또는 모닝콜에서 이어진 스누즈)이면
+     * 출발 시각 전까지 [AlarmScheduler.snoozeMinutes] 간격으로 다시 울리게 예약한다.
+     * 회차·테스트 알람은 예약 없이 조용히 끝난다.
+     */
+    private fun onRingTimeout() {
+        val extras = Bundle()
+        extras.putAll(currentExtras)
+        val kind = extras.getString(AlarmScheduler.EXTRA_KIND) ?: AlarmScheduler.KIND_MORNING
+        val departMs = extras.getLong(AlarmScheduler.EXTRA_DEPART_MS, 0L)
+        val minutes = AlarmScheduler.snoozeMinutes(this)
+        val repeatsDone = AlarmScheduler.autoRepeatCount(this)
+        val nextAt = AutoRepeat.nextRepeatAtMs(
+            kind = kind,
+            departMs = departMs,
+            nowMs = TimeFmt.nowMs(),
+            snoozeMinutes = minutes,
+            repeatsDone = repeatsDone
+        )
+        Log.i(TAG, "ring timeout: kind=$kind nextAt=$nextAt repeats=$repeatsDone")
+        if (nextAt != null) {
+            AlarmScheduler.setAutoRepeatCount(this, repeatsDone + 1)
+            runCatching { AlarmScheduler.scheduleSnooze(this, minutes, extras, atMs = nextAt, autoRepeat = true) }
+                .onFailure { Log.e(TAG, "auto repeat failed", it) }
+        }
+        stopEverything()
     }
 
     private fun begin(extras: Bundle) {
@@ -206,7 +245,8 @@ class AlarmService : Service() {
 
     private fun buildNotification(kind: String, extras: Bundle, fullScreen: Boolean): Notification {
         val title = AlarmText.title(kind)
-        val body = AlarmText.body(extras)
+        val repeatMinutes = if (AutoRepeat.appliesTo(kind)) AlarmScheduler.snoozeMinutes(this) else 0
+        val body = AlarmText.body(extras, repeatMinutes)
 
         val contentPi = PendingIntent.getActivity(
             this, 101,
@@ -235,13 +275,13 @@ class AlarmService : Service() {
             .setContentIntent(contentPi)
             .addAction(0, "알람 끄기", stopPi)
 
-        if (kind == AlarmScheduler.KIND_MORNING || kind == AlarmScheduler.KIND_SNOOZE) {
+        if (repeatMinutes > 0) {
             val snoozePi = PendingIntent.getService(
                 this, 103,
                 Intent(this, AlarmService::class.java).setAction(ACTION_SNOOZE).putExtras(extras),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            b.addAction(0, "5분 후 다시", snoozePi)
+            b.addAction(0, "${repeatMinutes}분 후 다시", snoozePi)
         }
         if (fullScreen) b.setFullScreenIntent(contentPi, true)
         return b.build()

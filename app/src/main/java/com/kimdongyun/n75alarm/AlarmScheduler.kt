@@ -49,6 +49,9 @@ object AlarmScheduler {
     private const val PREFS = "bus_alarm_prefs"
     private const val V1_PREFS = "n75_prefs"
 
+    /** 자동 재알림을 몇 번 했는지 (출발 시각을 모를 때의 상한 계산용) */
+    private const val PREF_AUTO_REPEAT = "auto_repeat_count"
+
     data class AlarmItem(
         val atMs: Long,
         val kind: String,
@@ -90,6 +93,13 @@ object AlarmScheduler {
     fun isTurnOn(ctx: Context) = prefs(ctx).getBoolean("turn_on", true)
     fun isAutoStopOn(ctx: Context) = prefs(ctx).getBoolean("auto_stop", true)
     fun snoozeMinutes(ctx: Context) = prefs(ctx).getInt("snooze_minutes", 5)
+
+    fun autoRepeatCount(ctx: Context) = prefs(ctx).getInt(PREF_AUTO_REPEAT, 0)
+
+    fun setAutoRepeatCount(ctx: Context, count: Int) =
+        prefs(ctx).edit().putInt(PREF_AUTO_REPEAT, count).apply()
+
+    fun clearAutoRepeat(ctx: Context) = setAutoRepeatCount(ctx, 0)
 
     fun setMorningOn(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("morning_on", on).apply()
     fun setTurnOn(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("turn_on", on).apply()
@@ -318,10 +328,16 @@ object AlarmScheduler {
         return set(ctx, IDX_TEST, item)
     }
 
-    /** 모닝콜 "N분 뒤 다시" */
-    fun scheduleSnooze(ctx: Context, minutes: Int, origin: Bundle): Boolean {
+    /** 모닝콜 "N분 뒤 다시" — [atMs]를 주면 자동 재알림처럼 그 시각에 울린다. */
+    fun scheduleSnooze(
+        ctx: Context,
+        minutes: Int,
+        origin: Bundle,
+        atMs: Long = TimeFmt.nowMs() + minutes * 60_000L,
+        autoRepeat: Boolean = false
+    ): Boolean {
         val item = AlarmItem(
-            atMs = TimeFmt.nowMs() + minutes * 60_000L,
+            atMs = atMs,
             kind = KIND_SNOOZE,
             date = origin.getString(EXTRA_DATE, "").orEmpty(),
             routeNumber = origin.getString(EXTRA_ROUTE, "").orEmpty(),
@@ -329,10 +345,16 @@ object AlarmScheduler {
             bus = origin.getString(EXTRA_BUS, "").orEmpty(),
             departMs = origin.getLong(EXTRA_DEPART_MS, 0L),
             turnMs = origin.getLong(EXTRA_TURN_MS, 0L),
-            label = "${minutes}분 뒤 다시",
+            label = if (autoRepeat) "자동 재알림" else "${minutes}분 뒤 다시",
             autoStopMs = 0L
         )
-        val am = ctx.getSystemService(AlarmManager::class.java) ?: return false
+        cancelSnooze(ctx)
+        return set(ctx, IDX_SNOOZE, item)
+    }
+
+    /** 걸려 있는 스누즈·자동 재알림을 취소한다(사용자가 '끄기'를 직접 눌렀을 때). */
+    fun cancelSnooze(ctx: Context) {
+        val am = ctx.getSystemService(AlarmManager::class.java) ?: return
         val pi = PendingIntent.getBroadcast(
             ctx, IDX_SNOOZE, baseIntent(ctx, IDX_SNOOZE),
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
@@ -341,6 +363,5 @@ object AlarmScheduler {
             runCatching { am.cancel(pi) }
             pi.cancel()
         }
-        return set(ctx, IDX_SNOOZE, item)
     }
 }

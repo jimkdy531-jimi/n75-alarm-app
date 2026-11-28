@@ -38,11 +38,16 @@ object AlarmText {
         return "회차출발 ${TimeFmt.hhmm(ms)}" + if (label.isNotBlank()) " · $label" else ""
     }
 
-    fun body(b: Bundle): String {
+    /** 모닝콜 자동 재알림 안내 문구 (v2.0.2) */
+    fun repeatNote(minutes: Int): String = "끄기 전까지 ${minutes}분 간격 자동 재알림"
+
+    /** @param repeatMinutes 0보다 크면 모닝콜이므로 자동 재알림 안내를 덧붙인다. */
+    fun body(b: Bundle, repeatMinutes: Int = 0): String {
         val line = routeLine(b)
         val dep = departLine(b)
         val turn = turnLine(b)
         val text = listOf(line, dep, turn).filter { it.isNotBlank() }.joinToString(" · ")
-        return text.ifBlank { "일정을 확인하세요" }
+        val base = text.ifBlank { "일정을 확인하세요" }
+        return if (repeatMinutes > 0) "$base · ${repeatNote(repeatMinutes)}" else base
     }
 }

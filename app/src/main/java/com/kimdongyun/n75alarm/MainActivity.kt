@@ -114,6 +114,17 @@ class MainActivity : AppCompatActivity() {
         swCard.addView(row3)
         box.addView(swCard, Ui.mp(Ui.dp(this, 12f)))
 
+        // v2.0.2: 모닝콜 자동 재알림 안내
+        box.addView(
+            Ui.text(
+                this,
+                "⏰ 출근 모닝콜은 직접 끄기 전까지 ${AlarmScheduler.snoozeMinutes(this)}분 간격으로 다시 울립니다.\n" +
+                    "회차·테스트 알람은 잠시 뒤 저절로 꺼집니다.",
+                15f, R.color.text_dim
+            ),
+            Ui.mp(Ui.dp(this, 8f))
+        )
+
         box.addView(
             Ui.button(this, "🔔 5초 뒤 테스트 알람 울리기") { testAlarm() },
             Ui.mp(Ui.dp(this, 12f))

@@ -15,6 +15,9 @@ class AlarmReceiver : BroadcastReceiver() {
         extras.putString(AlarmScheduler.EXTRA_KIND, kind)
         Log.i("N75Alarm", "alarm fired: kind=$kind")
 
+        // 새 모닝콜이 시작되면 자동 재알림 횟수를 처음부터 센다 (v2.0.2)
+        if (kind == AlarmScheduler.KIND_MORNING) AlarmScheduler.clearAutoRepeat(context)
+
         // 1) 소리·진동·전체화면 알림 (서비스)
         runCatching { AlarmService.start(context, extras) }
             .onFailure { Log.e("N75Alarm", "service start failed", it) }

@@ -65,6 +65,9 @@ class AlarmActivity : AppCompatActivity() {
         btnSnooze = findViewById(R.id.btnSnooze)
 
         btnStop.setOnClickListener {
+            // 직접 끄기 → 예약된 스누즈·자동 재알림까지 모두 취소 (v2.0.2)
+            runCatching { AlarmScheduler.cancelSnooze(this) }
+            runCatching { AlarmScheduler.clearAutoRepeat(this) }
             AlarmService.sendAction(this, AlarmService.ACTION_STOP)
             finish()
         }
@@ -94,7 +97,8 @@ class AlarmActivity : AppCompatActivity() {
             AlarmScheduler.KIND_TURN -> b.getLong(AlarmScheduler.EXTRA_AUTO_STOP_MS, 15_000L)
                 .takeIf { it > 0 } ?: 0L
             AlarmScheduler.KIND_TEST -> 20_000L
-            else -> 0L
+            // 모닝콜·스누즈: 한 번에 5분 울리고, 화면도 그때 닫힌다(자동 재알림은 서비스가 예약).
+            else -> AlarmService.MAX_RING_MS
         }
         autoStopAt = if (autoStopMs > 0) System.currentTimeMillis() + autoStopMs else 0L
         render()
@@ -116,13 +120,22 @@ class AlarmActivity : AppCompatActivity() {
         btnSnooze.visibility =
             if (kind == AlarmScheduler.KIND_MORNING || kind == AlarmScheduler.KIND_SNOOZE) View.VISIBLE else View.GONE
 
+        val repeatMinutes =
+            if (AutoRepeat.appliesTo(kind)) AlarmScheduler.snoozeMinutes(this) else 0
         if (autoStopAt > 0) {
             val left = ((autoStopAt - System.currentTimeMillis()) / 1000).coerceAtLeast(0)
             tvAuto.visibility = View.VISIBLE
-            tvAuto.text = "자동으로 꺼집니다 (${left}초)"
+            tvAuto.text = if (repeatMinutes > 0) {
+                "${AlarmText.repeatNote(repeatMinutes)}\n(이 화면은 ${left}초 뒤 닫힘)"
+            } else {
+                "자동으로 꺼집니다 (${left}초)"
+            }
             if (left <= 0L) {
                 handler.post { finish() }
             }
+        } else if (repeatMinutes > 0) {
+            tvAuto.visibility = View.VISIBLE
+            tvAuto.text = AlarmText.repeatNote(repeatMinutes)
         } else {
             tvAuto.visibility = View.GONE
         }
