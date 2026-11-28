@@ -26,10 +26,9 @@ class RouteListActivity : AppCompatActivity() {
             Ui.button(this, "← 뒤로", primary = false, sizeSp = 17f) { finish() },
             Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
-        top.addView(
-            Ui.text(this, "  노선", 30f, R.color.text, bold = true),
-            Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, weight = 1f)
-        )
+        val tvTitle = Ui.text(this, "노선", 30f, R.color.text, bold = true)
+        top.addView(tvTitle, Ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight = 1f))
+        Ui.fitOneLine(tvTitle, 30f, 18f)
         box.addView(top)
         box.addView(
             Ui.text(this, "노선을 추가하고 번수·출발/회차 시각·알림 시점을 정합니다.", 16f, R.color.text_dim),
@@ -65,8 +64,8 @@ class RouteListActivity : AppCompatActivity() {
             val card = Ui.card(this)
             val head = Ui.row(this)
             head.addView(
-                Ui.text(this, route.number, 26f, R.color.accent, bold = true),
-                Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, weight = 1f)
+                Ui.text(this, route.number, 26f, R.color.accent, bold = true).apply { Ui.fitOneLine(this, 26f, 16f) },
+                Ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight = 1f)
             )
             if (route.id == d.activeRouteId) {
                 head.addView(
@@ -100,29 +99,29 @@ class RouteListActivity : AppCompatActivity() {
                 )
             }
 
-            val actions = Ui.row(this)
+            // 버튼은 한 줄에 2개까지만 — 큰 글씨에서 '이 노선 사용' 같은 긴 글자가 잘리지 않게
             if (route.id != d.activeRouteId) {
-                actions.addView(
-                    Ui.button(this, "이 노선 사용", sizeSp = 17f) {
+                card.addView(
+                    Ui.button(this, "이 노선 사용", sizeSp = 18f) {
                         d.activeRouteId = route.id
                         Store.save(this, d)
                         runCatching { AlarmScheduler.rescheduleAll(this) }
                         render()
                     },
-                    Ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight = 1f)
+                    Ui.mp(Ui.dp(this, 12f))
                 )
-                actions.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 8f), 1))
             }
+            val actions = Ui.row(this)
             actions.addView(
-                Ui.button(this, "수정", primary = false, sizeSp = 17f) { openEditor(route.id) },
+                Ui.button(this, "수정", primary = false, sizeSp = 18f) { openEditor(route.id) },
                 Ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight = 1f)
             )
             actions.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 8f), 1))
             actions.addView(
-                Ui.button(this, "삭제", danger = true, sizeSp = 17f) { confirmDelete(route) },
+                Ui.button(this, "삭제", danger = true, sizeSp = 18f) { confirmDelete(route) },
                 Ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight = 1f)
             )
-            card.addView(actions, Ui.mp(Ui.dp(this, 12f)))
+            card.addView(actions, Ui.mp(Ui.dp(this, if (route.id != d.activeRouteId) 8f else 12f)))
             listHost.addView(card, Ui.mp(Ui.dp(this, 10f)))
         }
     }

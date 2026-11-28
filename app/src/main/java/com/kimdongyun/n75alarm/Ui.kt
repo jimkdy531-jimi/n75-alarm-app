@@ -3,6 +3,8 @@ package com.kimdongyun.n75alarm
 import android.content.Context
 import android.graphics.Typeface
 import android.text.InputType
+import android.text.TextUtils
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -12,6 +14,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
+import androidx.core.widget.TextViewCompat
 
 /**
  * 큰 글씨·고대비 화면을 코드로 만들기 위한 도우미.
@@ -56,6 +59,29 @@ object Ui {
             setTypeface(Typeface.MONOSPACE)
         }
 
+    /**
+     * 한 줄 안에 꼭 들어가야 하는 글자(시계·제목·달력 숫자)를 폭에 맞춰 줄인다.
+     * 시스템 글꼴을 크게 키워도 잘리거나 세로로 찌그러지지 않게 한다.
+     */
+    fun fitOneLine(tv: TextView, maxSp: Float, minSp: Float = 12f) {
+        tv.maxLines = 1
+        tv.ellipsize = null
+        tv.includeFontPadding = true
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+            tv, minSp.toInt().coerceAtLeast(6), maxSp.toInt(), 1, TypedValue.COMPLEX_UNIT_SP
+        )
+    }
+
+    /**
+     * 여러 줄로 넘어가도 되는 글자(노선 배지·긴 설명)를 정해진 줄 수 안에서 자른다.
+     * 폭이 좁으면 말줄임(…)으로 끝나고, 글자가 잘려 보이지 않는다.
+     */
+    fun wrapLines(tv: TextView, maxLines: Int) {
+        tv.maxLines = maxLines
+        tv.ellipsize = TextUtils.TruncateAt.END
+        tv.isSingleLine = false
+    }
+
     fun edit(ctx: Context, hint: String, type: Int = InputType.TYPE_CLASS_TEXT, value: String = ""): EditText =
         EditText(ctx).apply {
             this.hint = hint
@@ -79,6 +105,11 @@ object Ui {
         text = label
         textSize = sizeSp
         isAllCaps = false
+        // 좁은 폭·큰 글씨에서는 두 줄로 넘어가게 하고, 잘라내지 않는다.
+        maxLines = 3
+        ellipsize = null
+        includeFontPadding = true
+        setPadding(dp(ctx, 10f), dp(ctx, 12f), dp(ctx, 10f), dp(ctx, 12f))
         setTypeface(typeface, if (primary || danger) Typeface.BOLD else Typeface.NORMAL)
         minHeight = dp(ctx, 58f)
         backgroundTintList = ContextCompat.getColorStateList(
@@ -98,6 +129,27 @@ object Ui {
         orientation = LinearLayout.VERTICAL
         background = ContextCompat.getDrawable(ctx, R.drawable.bg_card)
         setPadding(dp(ctx, 16f), dp(ctx, 14f), dp(ctx, 16f), dp(ctx, 16f))
+    }
+
+    /** 버튼들을 한 줄에 너무 많이 넣지 않고 [perRow]개씩 나눠 담는다(큰 글씨에서 글자 잘림 방지). */
+    fun buttonGrid(ctx: Context, perRow: Int, items: List<Pair<String, () -> Unit>>): LinearLayout {
+        val col = column(ctx)
+        var i = 0
+        while (i < items.size) {
+            val row = row(ctx)
+            for (j in 0 until perRow) {
+                val idx = i + j
+                if (idx >= items.size) break
+                if (j > 0) row.addView(View(ctx), LinearLayout.LayoutParams(dp(ctx, 6f), 1))
+                row.addView(
+                    button(ctx, items[idx].first, primary = false, sizeSp = 16f) { items[idx].second() },
+                    lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight = 1f)
+                )
+            }
+            if (i > 0) col.addView(row, mp(dp(ctx, 6f))) else col.addView(row)
+            i += perRow
+        }
+        return col
     }
 
     fun row(ctx: Context, gravity: Int = Gravity.CENTER_VERTICAL): LinearLayout =

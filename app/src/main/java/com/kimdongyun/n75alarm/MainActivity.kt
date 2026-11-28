@@ -59,17 +59,21 @@ class MainActivity : AppCompatActivity() {
         val (sv, box) = Ui.scrolling(this)
         setContentView(sv)
 
-        val header = Ui.row(this)
-        header.addView(
-            Ui.text(this, "버스 알람", 32f, R.color.text, bold = true),
-            Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, weight = 1f)
-        )
-        tvRouteBadge = Ui.text(this, "", 18f, R.color.accent, bold = true).apply {
+        // 상단: 제목과 노선 선택을 위아래로 나눈다. (큰 글씨에서도 서로 폭을 잡아먹지 않게)
+        val header = Ui.column(this)
+        header.addView(Ui.text(this, "버스 알람", 32f, R.color.text, bold = true))
+        tvRouteBadge = Ui.text(this, "", 19f, R.color.accent, bold = true).apply {
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_chip)
-            setPadding(Ui.dp(this@MainActivity, 14f), Ui.dp(this@MainActivity, 10f), Ui.dp(this@MainActivity, 14f), Ui.dp(this@MainActivity, 10f))
+            setPadding(
+                Ui.dp(this@MainActivity, 14f), Ui.dp(this@MainActivity, 12f),
+                Ui.dp(this@MainActivity, 14f), Ui.dp(this@MainActivity, 12f)
+            )
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            // 노선 이름이 길거나 글씨가 커도 두 줄까지 보여 주고, 넘치면 말줄임(…).
+            Ui.wrapLines(this, 2)
             setOnClickListener { open(RouteListActivity::class.java) }
         }
-        header.addView(tvRouteBadge)
+        header.addView(tvRouteBadge, Ui.mp(Ui.dp(this, 8f)))
         box.addView(header)
 
         tvSubtitle = Ui.text(this, "", 16f, R.color.text_dim)

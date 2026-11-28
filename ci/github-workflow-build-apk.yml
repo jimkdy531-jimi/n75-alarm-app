@@ -44,8 +44,8 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Bus-Alarm-v2.0.0
-          path: out/Bus-Alarm-v2.0.0.apk
+          name: Bus-Alarm-v2.0.1
+          path: out/Bus-Alarm-v2.0.1.apk
 
       - name: Publish GitHub Release
         env:

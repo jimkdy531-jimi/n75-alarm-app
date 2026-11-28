@@ -1,56 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  하루 근무 줄.
+  예전에는 [날짜 | 번수·차번 | 오늘] 을 한 줄(가로)에 넣어 큰 글씨에서 날짜와 번수가 서로 자리를
+  뺏으며 잘렸다. 지금은 위아래로 쌓아 날짜·번수·출발이 모두 제 폭을 갖게 한다.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_card"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:padding="14dp"
     tools:ignore="HardcodedText">
 
-    <TextView
-        android:id="@+id/tvDay"
-        android:layout_width="96dp"
-        android:layout_height="wrap_content"
-        android:textColor="@color/text"
-        android:textSize="19sp"
-        android:textStyle="bold"
-        tools:text="11/26(목)" />
-
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/tvMain"
-            android:layout_width="match_parent"
+            android:id="@+id/tvDay"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:autoSizeMaxTextSize="21sp"
+            android:autoSizeMinTextSize="14sp"
+            android:autoSizeStepGranularity="1sp"
+            android:autoSizeTextType="uniform"
+            android:maxLines="1"
             android:textColor="@color/text"
-            android:textSize="20sp"
+            android:textSize="21sp"
             android:textStyle="bold"
-            tools:text="1번 · 7960" />
+            tools:text="11/26(목)" />
 
         <TextView
-            android:id="@+id/tvSub"
-            android:layout_width="match_parent"
+            android:id="@+id/tvTag"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="@color/text_dim"
-            android:textSize="16sp"
-            tools:text="출발 23:00 · 회차 01:35" />
+            android:layout_marginLeft="8dp"
+            android:paddingLeft="8dp"
+            android:paddingRight="8dp"
+            android:textColor="@color/accent"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            tools:text="오늘" />
     </LinearLayout>
 
     <TextView
-        android:id="@+id/tvTag"
-        android:layout_width="wrap_content"
+        android:id="@+id/tvMain"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingLeft="8dp"
-        android:paddingRight="8dp"
-        android:textColor="@color/accent"
-        android:textSize="16sp"
+        android:layout_marginTop="2dp"
+        android:textColor="@color/text"
+        android:textSize="22sp"
         android:textStyle="bold"
-        tools:text="오늘" />
+        tools:text="1번 · 7960" />
+
+    <TextView
+        android:id="@+id/tvSub"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="@color/text_dim"
+        android:textSize="17sp"
+        tools:text="출발 23:00 · 회차 01:35" />
 </LinearLayout>

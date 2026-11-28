@@ -56,10 +56,9 @@ class RouteEditActivity : AppCompatActivity() {
             Ui.button(this, "← 뒤로", primary = false, sizeSp = 17f) { finish() },
             Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
-        top.addView(
-            Ui.text(this, "  ${r.number} 설정", 28f, R.color.text, bold = true),
-            Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, weight = 1f)
-        )
+        val tvTitle = Ui.text(this, "${r.number} 설정", 28f, R.color.text, bold = true)
+        top.addView(tvTitle, Ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight = 1f))
+        Ui.fitOneLine(tvTitle, 28f, 17f)
         box.addView(top)
 
         val info = Ui.card(this)
@@ -126,17 +125,8 @@ class RouteEditActivity : AppCompatActivity() {
         renderSlots()
     }
 
-    private fun presetRow(edit: EditText, values: List<Pair<String, String>>): LinearLayout {
-        val row = Ui.row(this)
-        for ((v, label) in values) {
-            row.addView(
-                Ui.button(this, label, primary = false, sizeSp = 15f) { edit.setText(v) },
-                Ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight = 1f)
-            )
-            row.addView(View(this), LinearLayout.LayoutParams(Ui.dp(this, 4f), 1))
-        }
-        return row
-    }
+    private fun presetRow(edit: EditText, values: List<Pair<String, String>>): LinearLayout =
+        Ui.buttonGrid(this, 2, values.map { (v, label) -> label to { edit.setText(v) } })
 
     private fun renderSlots() {
         slotsHost.removeAllViews()
@@ -172,7 +162,7 @@ class RouteEditActivity : AppCompatActivity() {
             val btns = Ui.column(this)
             btns.addView(Ui.button(this, "수정", primary = false, sizeSp = 15f) { editSlot(i) })
             btns.addView(Ui.button(this, "삭제", danger = true, sizeSp = 15f) { confirmDeleteSlot(i) }, Ui.mp(Ui.dp(this, 6f)))
-            row.addView(btns, Ui.lp(Ui.dp(this, 78f), ViewGroup.LayoutParams.WRAP_CONTENT))
+            row.addView(btns, Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             card.addView(row)
             slotsHost.addView(card, Ui.mp(Ui.dp(this, 8f)))
         }
@@ -230,7 +220,7 @@ class RouteEditActivity : AppCompatActivity() {
                         turns.removeAt(i)
                         renderTurns()
                     },
-                    Ui.lp(Ui.dp(this, 56f), ViewGroup.LayoutParams.WRAP_CONTENT)
+                    Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 )
                 turnHost.addView(row, Ui.mp(Ui.dp(this, 4f)))
             }
@@ -251,7 +241,7 @@ class RouteEditActivity : AppCompatActivity() {
                     renderTurns()
                 }
             },
-            Ui.lp(Ui.dp(this, 76f), ViewGroup.LayoutParams.WRAP_CONTENT)
+            Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
         box.addView(addRow, Ui.mp(Ui.dp(this, 6f)))
 

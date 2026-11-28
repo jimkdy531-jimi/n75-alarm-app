@@ -3,7 +3,7 @@
 # 시크릿: N75_KEYSTORE_BASE64, N75_KEYSTORE_PASSWORD  (v1.0.0 과 같은 서명 키 → 덮어쓰기 업데이트 가능)
 set -euo pipefail
 
-APP_VERSION="2.0.0"
+APP_VERSION="2.0.1"
 APK_NAME="Bus-Alarm-v${APP_VERSION}.apk"
 
 echo "::group::keystore"

@@ -61,10 +61,9 @@ class RosterActivity : AppCompatActivity() {
             Ui.button(this, "← 뒤로", primary = false, sizeSp = 17f) { finish() },
             Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
-        top.addView(
-            Ui.text(this, "  근무표", 30f, R.color.text, bold = true),
-            Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, weight = 1f)
-        )
+        val tvTitle = Ui.text(this, "근무표", 30f, R.color.text, bold = true)
+        top.addView(tvTitle, Ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight = 1f))
+        Ui.fitOneLine(tvTitle, 30f, 18f)
         box.addView(top)
 
         box.addView(
@@ -78,16 +77,17 @@ class RosterActivity : AppCompatActivity() {
                 month = month.minusMonths(1)
                 renderCalendar()
             },
-            Ui.lp(Ui.dp(this, 62f), ViewGroup.LayoutParams.WRAP_CONTENT)
+            Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
         tvMonth = Ui.text(this, "", 24f, R.color.text, bold = true, gravity = android.view.Gravity.CENTER)
+        Ui.fitOneLine(tvMonth, 24f, 15f)
         nav.addView(tvMonth, Ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight = 1f))
         nav.addView(
             Ui.button(this, "▶", primary = false, sizeSp = 22f) {
                 month = month.plusMonths(1)
                 renderCalendar()
             },
-            Ui.lp(Ui.dp(this, 62f), ViewGroup.LayoutParams.WRAP_CONTENT)
+            Ui.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         )
         box.addView(nav, Ui.mp(Ui.dp(this, 14f)))
 
@@ -100,7 +100,8 @@ class RosterActivity : AppCompatActivity() {
         val weekHeader = Ui.row(this)
         for (w in arrayOf("월", "화", "수", "목", "금", "토", "일")) {
             val color = if (w == "일") R.color.danger else if (w == "토") R.color.accent else R.color.text_dim
-            val tv = Ui.text(this, w, 16f, color, bold = true, gravity = android.view.Gravity.CENTER)
+            val tv = Ui.text(this, w, 17f, color, bold = true, gravity = android.view.Gravity.CENTER)
+            Ui.fitOneLine(tv, 17f, 11f)
             weekHeader.addView(tv, Ui.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight = 1f))
         }
         box.addView(weekHeader, Ui.mp(Ui.dp(this, 10f)))
@@ -191,7 +192,10 @@ class RosterActivity : AppCompatActivity() {
             else -> R.color.text_faint
         }
         v.addView(
-            Ui.text(this, "${date.dayOfMonth}", 19f, dayColor, bold = isToday, gravity = android.view.Gravity.CENTER)
+            Ui.text(this, "${date.dayOfMonth}", 19f, dayColor, bold = isToday, gravity = android.view.Gravity.CENTER).apply {
+                // 달력 한 칸은 7로 나눈 좁은 폭 — 두 자리 날짜도 한 줄에 들어가게 줄인다.
+                Ui.fitOneLine(this, 19f, 12f)
+            }
         )
         if (pair != null) {
             val name = pair.second.name.replace("번", "")
@@ -199,7 +203,7 @@ class RosterActivity : AppCompatActivity() {
                 Ui.text(
                     this, name, 15f, if (isToday) R.color.accent else R.color.ok,
                     bold = true, gravity = android.view.Gravity.CENTER
-                )
+                ).apply { Ui.fitOneLine(this, 15f, 10f) }
             )
         } else {
             v.addView(Ui.text(this, "휴", 14f, R.color.holiday, gravity = android.view.Gravity.CENTER))

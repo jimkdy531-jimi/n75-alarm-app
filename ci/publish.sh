@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# 빌드된 APK 를 GitHub Release(v2.0.0)에 올린다.
+# 빌드된 APK 를 GitHub Release(v2.0.1)에 올린다.
 set -euo pipefail
-TAG="v2.0.0"
-APK_NAME="Bus-Alarm-v2.0.0.apk"
+TAG="v2.0.1"
+APK_NAME="Bus-Alarm-v2.0.1.apk"
 : "${GH_TOKEN:?GH_TOKEN missing}"
 
 if gh release view "$TAG" > /dev/null 2>&1; then

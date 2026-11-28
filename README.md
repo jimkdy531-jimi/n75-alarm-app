@@ -1,11 +1,11 @@
-# 버스 알람 (Bus Alarm) — v2.0.0
+# 버스 알람 (Bus Alarm) — v2.0.1
 
 버스 기사님을 위한 안드로이드 알람 앱. **N75뿐 아니라 모든 노선**에 쓸 수 있습니다.
 출근 모닝콜(출발 N분 전)과 회차·교대 알람(회차 N초 전)을 `AlarmManager.setAlarmClock` 으로 걸어
 화면이 꺼져 있어도 정시에 울립니다.
 
 - 패키지: `com.kimdongyun.n75alarm` (v1.0.0 과 같아 **덮어쓰기 업데이트** 가능)
-- 버전: versionCode 2 / versionName 2.0.0
+- 버전: versionCode 3 / versionName 2.0.1
 - Android 8.0(API 26) ~ 14(API 34)
 - 서명: `handoffs/…/keystore/n75-release.p12` (CN=N75 Alarm) — GitHub 시크릿 `N75_KEYSTORE_BASE64`, `N75_KEYSTORE_PASSWORD`
 
@@ -15,7 +15,7 @@
 |---|---|
 | `Model.kt` | Route / ShiftSlot / RosterDay / AppData, JSON 직렬화(`AppJson`), v1 schedule.json 변환, `Store` |
 | `AlarmScheduler.kt` | 알람 후보 계산·예약·취소, 전역 스위치, 테스트/스누즈 |
-| `MainActivity.kt` | 메인(노선 배지, 오늘/다음 근무 카드, 스위치, 테스트, 14일 근무표) |
+| `MainActivity.kt` | 메인(제목 + 노선 배지 세로 배치, 오늘/다음 근무 카드, 스위치, 테스트, 14일 근무표) |
 | `RosterActivity.kt` | 달력 근무표 편집, 순번 자동 배정, JSON 내보내기/가져오기, N75 새로고침 |
 | `RouteListActivity.kt` | 노선 목록·추가·삭제·사용 선택 |
 | `RouteEditActivity.kt` | 노선 정보, 알림 시점, 번수(출발·회차 여러 개) 편집 |
@@ -50,4 +50,4 @@ export KEYSTORE_PATH=…/n75-release.p12 KEYSTORE_PASSWORD=… KEY_ALIAS=n75rele
 gradle :app:testReleaseUnitTest :app:assembleRelease
 ```
 
-CI: `.github/workflows/build-apk.yml` → `ci/build.sh`(테스트 + assembleRelease) → `ci/publish.sh`(Release `v2.0.0` 에 `Bus-Alarm-v2.0.0.apk` 업로드).
+CI: `.github/workflows/build-apk.yml` → `ci/build.sh`(테스트 + assembleRelease) → `ci/publish.sh`(Release `v2.0.1` 에 `Bus-Alarm-v2.0.1.apk` 업로드).
